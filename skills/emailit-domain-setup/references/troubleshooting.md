@@ -16,7 +16,11 @@ Call `get-domain` and read each record's `status` (`missing`, `invalid`, or `err
 
 ## `verification_status` is `pending_review` ("Pending verification" in the dashboard) with every record ok
 
-On pay as you go plans, domains registered less than 30 days ago are reviewed by hand. Nothing else needs to change. Pro and Business plans skip this check.
+On pay as you go plans, domains registered less than 30 days ago are reviewed by hand. The review starts once SPF, DKIM and the return path pass. Nothing else needs to change. Pro and Business plans skip this check.
+
+## `verification_status` is `denied` ("Denied" in the dashboard)
+
+Emailit reviewed the domain and didn't approve it. `denial_reason` says why. A denied domain can't send on any plan, and neither `verify-domain` nor removing and adding the domain again changes that. The user can contact support if they think the decision is wrong.
 
 ## The domain was verified, then failed
 

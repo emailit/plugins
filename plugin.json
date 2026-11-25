@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "emailit",
-  "version": "1.0.4",
+  "version": "1.2.0",
   "description": "Send transactional email, run campaigns and automations, manage contacts and sending domains, and fix deliverability with Emailit.",
   "author": {
     "name": "Emailit",
@@ -98,7 +98,7 @@
         "commerce": false
       },
       "publication": {
-        "release_notes": "First release: hosted Emailit MCP server with OAuth, 113 tools, and skills for setup, domains, deliverability, campaigns, webhooks, and SDKs."
+        "release_notes": "MJML templates and campaigns with get-mjml-reference, validate-mjml and render-mjml; the segments and commerce toolsets; event tracking; campaign A/B tests, sending options and stats; audience double opt-in, merge and bulk tools; contact tags and lead score; automation runs and global values. The hosted Emailit MCP server now has 166 tools."
       }
     }
   }

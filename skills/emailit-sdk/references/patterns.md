@@ -80,7 +80,7 @@ The SDKs throw typed errors:
 
 A safe retry loop: up to 3 attempts, waiting 1, 2, then 4 seconds plus jitter, always with the same idempotency key.
 
-Sending is limited per workspace, in messages per second and per day, each recipient counting as one message. Workspaces without their own limits get 2 per second and 5,000 per day; read the `ratelimit-limit` and `ratelimit-daily-limit` response headers for the real values. Other endpoints are not covered by these limits. For bursts, queue sends and drain the queue at the per second rate rather than calling the API from every web request in parallel.
+Sending is limited per workspace, in messages per second and per day, each recipient counting as one message. Workspaces without their own limits get 2 per second and 5,000 per day, and free Pay as you go workspaces 100 per day until their first credit purchase; read the `ratelimit-limit` and `ratelimit-daily-limit` response headers for the real values. Other endpoints are not covered by these limits. For bursts, queue sends and drain the queue at the per second rate rather than calling the API from every web request in parallel.
 
 ## Testing
 

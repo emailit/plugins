@@ -4,7 +4,7 @@
 
 | Context | Triggers |
 | --- | --- |
-| `contact` | `contact.added_to_audience`, `contact.removed_from_audience`, `contact.updated`, `contact.loaded_email`, `contact.clicked_in_email`, `contact.visits_url`, `contact.date_anniversary`, `contact.on_date`, `contact.on_purchase`, `contact.on_event` |
+| `contact` | `contact.added_to_audience`, `contact.removed_from_audience`, `contact.created`, `contact.updated`, `contact.tag_added`, `contact.tag_removed`, `contact.score_changed`, `contact.unsubscribed`, `contact.loaded_email`, `contact.clicked_in_email`, `contact.on_date`, `contact.date_anniversary`, `contact.on_event`, `form.submitted` |
 | `email` | `email.received`, `email.delivered`, `email.bounced`, `email.complained`, `email.loaded`, `email.clicked`, `email.failed`, `email.suppressed`, `email.canceled` |
 | `event` | Any custom name starting with `event.` (exactly one trigger) |
 | Any | `system.manual` (run with `trigger-automation`), `system.schedule` |
@@ -13,39 +13,74 @@
 
 Trigger `config` can narrow when it fires:
 
-- `audience_id`: only for that audience (audience triggers).
-- `filter`: `{ "match": "all" | "any", "rules": [{ "field", "operator", "value" }] }`.
+- `audience_id`: only for that audience (audience and unsubscribe triggers).
+- `tag`: only that tag (`contact.tag_added`, `contact.tag_removed`). Tags are lowercase.
+- `threshold` and `direction` (`up` default, or `down`): `contact.score_changed` fires once when the score crosses the value.
+- `field`: `contact.updated` only when that field changed, e.g. `custom_fields.purchased`.
+- `event_name`: `contact.on_event`, e.g. `purchase` (custom `c:purchase`) or `w:webinar.attended`.
+- `date_field`, `offset` (`{ amount, unit: days|weeks, direction: before|after }`), `time` (`HH:MM`), `timezone`, `repeat` (`yearly`): date triggers.
+- `automation_id`, `campaign_id`, `link_contains`: opens and clicks.
+- `filter`: `{ "match": "all" | "any", "rules": [{ "field", "operator", "value" }] }` on the event payload.
 
 ## Actions by context
 
-| Action | contact | email | event | Required config |
+| Action | contact | email | event | Config |
 | --- | --- | --- | --- | --- |
+| `send_email` | yes | yes | yes | `type: "template"`, `template_id`; optional `from`, `subject`, `reply_to`, `to`, `email_type` (`marketing` default in contact context, or `transactional`) |
 | `wait` | yes | yes | yes | `seconds` (up to 2592000, 30 days) |
-| `condition` | yes | yes | yes | `filter` with `match` and at least one rule |
+| `wait_until` | yes | dates only | dates only | `mode` `date` / `event` / `condition` (see below) |
+| `condition` | yes | yes | yes | `filter` (see Conditions) |
+| `goal` | yes | no | no | `event` matcher or `condition`; `if_not_met` `continue` / `wait` / `end` |
+| `add_tag`, `remove_tag` | yes | no | no | `tags: ["customer"]` |
+| `update_score` | yes | no | no | `operation` `add` / `subtract` / `set`, `value` |
+| `edit_contact` | yes | no | no | `fields: [{ key, value, operation }]`, `operation` `set` / `clear` / `increment` / `decrement` |
+| `add_to_audience`, `remove_from_audience` | yes | no | no | `audience_id` |
+| `update_subscription` | yes | no | no | `action` `subscribe` / `unsubscribe`, `scope` `audience` / `all_audiences` (unsubscribe only) / `global`, `audience_id` |
+| `run_automation` | yes | yes | yes | `automation_id`; `exit_current: true` moves the contact |
+| `exit_automation` | yes | no | no | `automation_ids: [...]` or `all: true` |
+| `end_run` | yes | yes | yes | none; ends the whole run |
 | `experiment` | yes | yes | yes | `variants: [{ key, weight }]`, optional `control` |
-| `call_webhook` | yes | yes | yes | `url`; optional `method`, `headers`, `body` |
-| `run_automation` | yes | yes | yes | `automation_id` |
-| `end` | yes | yes | yes | none |
-| `send_email` | yes | yes | yes | `type: "template"`, `template_id`; optional `from`, `subject`, `reply_to` |
-| `add_to_audience` | yes | no | no | `audience_id` |
-| `remove_from_audience` | yes | no | no | `audience_id` |
-| `edit_contact` | yes | no | no | `fields: [{ key, value }]` |
+| `end` | yes | yes | yes | none; ends this branch |
 | `forward_email` | no | yes | yes | `to`; optional `from`, `subject` |
 | `add_to_suppressions` | no | yes | yes | `email` in `event` context; optional `type` (default `recipient`), `reason` |
 | `remove_from_suppressions` | no | yes | yes | `email` in `event` context |
 | `create_contact` | no | yes | yes | `email` in `event` context; optional `first_name`, `audience_id` |
+| `call_webhook` | dashboard and REST API only | | | not accepted by `create-automation`; ask the user to add it in the dashboard |
 
-In `email` context these three actions use the email's recipient. In `event` context there is no contact or email, so set `config.email`, usually from the payload: `{ "email": "{{payload.email}}" }`. Config strings can use `{{payload.*}}`, `{{meta.*}}`, `{{contact.*}}`, and `{{email.*}}`. Without an address the step fails when a run reaches it.
+In `email` context the suppression and contact actions use the email's recipient. In `event` context there is no contact or email, so set `config.email`, usually from the payload: `{ "email": "{{payload.email}}" }`. Config strings can use `{{payload.*}}`, `{{meta.*}}`, `{{contact.*}}`, `{{cf.<key>}}`, `{{global.<key>}}` (workspace global values), `{{tags}}` and `{{email.*}}`.
 
-Condition operators: `equals`, `not_equals`, `contains`, `not_contains`, `greater_than`, `less_than`, `is_set`, `is_not_set`, `starts_with`, `ends_with`, `in`, `not_in`.
+Marketing `send_email` steps skip contacts who unsubscribed and add an unsubscribe link (`{{unsubscribe_url}}`) and `List-Unsubscribe` headers. Use `email_type: "transactional"` only for receipts and similar.
 
-`create-automation` accepts incomplete action config (for example no `template_id` yet). `update-automation` with `steps` checks every step fully. `start-automation` does not, so before starting, read the automation back and make sure each step's required config is filled in; an incomplete step fails when a run reaches it.
+## Wait until
+
+- Date: `{ "mode": "date", "date": { "type": "global", "key": "webinar_date" }, "offset": { "amount": 1, "unit": "days", "direction": "before" }, "time": "09:00", "timezone": "Europe/Prague", "if_passed": "continue" }`. `date.type` is `contact` (with `field`, e.g. `custom_fields.renewal_date`), `global` (with `key`), `fixed` (with `value`) or `payload` (with `path`). Branches: `default`, and `passed` when `if_passed` is `branch`.
+- Event: `{ "mode": "event", "event": { "event": "contact.clicked_in_email" }, "timeout": { "amount": 2, "unit": "days" } }`. Branches: `matched`, `timeout`.
+- Condition: `{ "mode": "condition", "condition": { "match": "all", "rules": [...] }, "timeout": ... }`. Branches: `matched`, `timeout`.
+
+## Conditions
+
+`{ "match": "all" | "any", "rules": [...] }`; a rule is `{ field, operator, value }` or a nested group.
+
+- Contact fields (`email`, `first_name`, `last_name`, `created_at`, `score`, `unsubscribed`), `custom_fields.<key>`, `global.<key>`, `payload.<path>`: `equals`, `not_equals`, `contains`, `not_contains`, `starts_with`, `ends_with`, `in`, `not_in`, `is_set`, `is_not_set`, `greater_than`, `less_than`, `greater_or_equal`, `less_or_equal`, `is_true`, `is_false`, `before`, `after`, `on`, `is_past`, `is_future`, `within_last`, `within_next`, `more_than_ago`, `more_than_from_now` (days).
+- `tags`: `contains`, `not_contains`, `in`, `not_in`, `is_set`, `is_not_set`.
+- `audience` with an `aud_` ID as value: `is_subscribed`, `is_not_subscribed`, `is_member`, `is_not_member`.
+- `engagement`: `opened`, `not_opened`, `clicked`, `not_clicked`; value `"run"`, `"automation"`, `{ "scope": "step", "step": "<key>" }` or `{ "scope": "any", "days": 30 }`.
+- `subscribed`: `is_true` when the contact can get marketing email.
+
+## Settings: exits and re-entry
+
+- `exit_conditions`: up to 20 items that cancel a contact's run at once. Event: `{ "event": "contact.on_event", "event_name": "purchase" }`, `{ "event": "contact.tag_added", "tag": "customer" }`. Condition: `{ "condition": { "match": "all", "rules": [{ "field": "custom_fields.purchased", "operator": "is_true" }] } }`.
+- `exit_on_audience_removal: true`: runs started by `contact.added_to_audience` end when the contact leaves or unsubscribes from that audience. Set it for sequences tied to an audience (carts, trials).
+- `allow_reentry` (default `true`), `cooldown_seconds`, `max_concurrent_runs`, `on_step_failure` (`stop` or `skip`).
 
 ## Branches
 
-- `condition` takes the `yes` or `no` branch.
+- `condition` takes `yes` or `no`.
+- `wait_until` takes `matched` / `timeout` (events, conditions) or `default` / `passed` (dates).
 - `experiment` takes the branch named after the chosen variant key.
 - Other steps continue on `default` (the branch can be omitted).
+- A `goal` step is also reached out of order: when the contact meets the goal, the run jumps to it.
+- Plans: `goal` steps and custom events in exits, goals and waits need Pro or Business; the `contact.on_event` trigger needs Business. Saving otherwise returns `403 plan_required`. What an automation already has keeps working after a downgrade.
 
 ## Example: welcome series
 
@@ -55,11 +90,12 @@ Contact joins the Newsletter audience, gets a welcome email, waits 3 days, then 
 {
   "name": "Welcome series",
   "context": "contact",
+  "settings": { "exit_on_audience_removal": true },
   "steps": [
     { "key": "joined", "type": "trigger", "trigger": "contact.added_to_audience", "config": { "audience_id": "aud_..." } },
     { "key": "welcome", "type": "action", "action": "send_email", "config": { "type": "template", "template_id": "tem_welcome" } },
     { "key": "wait3d", "type": "action", "action": "wait", "config": { "seconds": 259200 } },
-    { "key": "check", "type": "action", "action": "condition", "config": { "filter": { "match": "all", "rules": [{ "field": "contact.custom_fields.plan", "operator": "is_not_set" }] } } },
+    { "key": "check", "type": "action", "action": "condition", "config": { "filter": { "match": "all", "rules": [{ "field": "custom_fields.plan", "operator": "is_not_set" }] } } },
     { "key": "tips", "type": "action", "action": "send_email", "config": { "type": "template", "template_id": "tem_tips" } },
     { "key": "done", "type": "action", "action": "end" }
   ],
@@ -72,6 +108,37 @@ Contact joins the Newsletter audience, gets a welcome email, waits 3 days, then 
   ]
 }
 ```
+
+## Example: webinar with buyers leaving promotions
+
+Registrants get reminders before `global.webinar_date` (create it with `create-global-value`, type `datetime`). Attendees are tagged `webinar-attended` by the webinar tool through `add-contact-tags`. Buyers get the tag `customer`, which exits this automation, and a separate "Buyers" automation moves them out of every promotion into onboarding. Leads above score 50 enter sales through a third automation on `contact.score_changed` with `threshold: 50`.
+
+```json
+{
+  "name": "Webinar",
+  "context": "contact",
+  "settings": { "exit_on_audience_removal": true, "exit_conditions": [{ "event": "contact.tag_added", "tag": "customer" }] },
+  "steps": [
+    { "key": "registered", "type": "trigger", "trigger": "contact.added_to_audience", "config": { "audience_id": "aud_..." } },
+    { "key": "day_before", "type": "action", "action": "wait_until", "config": { "mode": "date", "date": { "type": "global", "key": "webinar_date" }, "offset": { "amount": 1, "unit": "days", "direction": "before" } } },
+    { "key": "reminder", "type": "action", "action": "send_email", "config": { "type": "template", "template_id": "webinar-reminder" } },
+    { "key": "attended", "type": "action", "action": "wait_until", "config": { "mode": "event", "event": { "event": "contact.tag_added", "tag": "webinar-attended" }, "timeout": { "amount": 1, "unit": "days" } } },
+    { "key": "offer", "type": "action", "action": "send_email", "config": { "type": "template", "template_id": "webinar-offer" } },
+    { "key": "score", "type": "action", "action": "update_score", "config": { "operation": "add", "value": 20 } },
+    { "key": "follow_up_b", "type": "action", "action": "send_email", "config": { "type": "template", "template_id": "webinar-recording" } }
+  ],
+  "connections": [
+    { "from": "registered", "to": "day_before" },
+    { "from": "day_before", "to": "reminder" },
+    { "from": "reminder", "to": "attended" },
+    { "from": "attended", "to": "offer", "branch": "matched" },
+    { "from": "offer", "to": "score" },
+    { "from": "attended", "to": "follow_up_b", "branch": "timeout" }
+  ]
+}
+```
+
+"Buyers" automation: trigger `contact.tag_added` with `tag: "customer"`, then `exit_automation` with `all: true`, then `run_automation` with the onboarding automation's ID and `exit_current: true`.
 
 ## Example: bounce clean up
 
@@ -91,6 +158,6 @@ Contact joins the Newsletter audience, gets a welcome email, waits 3 days, then 
 
 Use `system.manual` and run it with `trigger-automation`, passing `payload` (for example `{ "email": "user@example.com" }`). The automation must be running. Its steps may send real email, so confirm first.
 
-## Run statuses
+## Runs
 
-`running`, `completed`, `failed`, `skipped`, `canceled`, `paused`. Filter `list-automation-runs` by `status` (it pages with `page` and `per_page`, not `limit`), then open one with `get-automation-run` to see each step's outcome and error.
+Run statuses: `running`, `completed`, `failed`, `canceled`. Filter `list-automation-runs` by `status` or `contact_id` (it pages with `page` and `per_page`, not `limit`), then open one with `get-automation-run` to see each step's outcome, error and what it waits for. `cancel-automation-run` stops one run, `remove-contact-from-automation` stops a contact's runs in one automation, and `list-contact-automation-runs` shows every automation a contact is in.

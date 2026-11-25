@@ -2,7 +2,7 @@
 
 Every tool on the hosted server at `https://api.emailit.com/mcp`, grouped by toolset. This file is generated from the server catalog.
 
-Tools with scope `sending` also work with `full`, and a connection can hold both. OAuth connections list every tool, and a tool outside the granted scope returns an insufficient scope error. API key connections only list the tools their scope allows.
+Tools with scope `sending` or `events` also work with `full`, and a connection can hold both `sending` and `full`. `events` is an API key scope only: on OAuth connections those tools need `full`. OAuth connections list every tool, and a tool outside the granted scope returns an insufficient scope error. API key connections only list the tools their scope allows.
 
 Trim the list with the `X-MCP-Toolsets` header or the `?toolsets=` query (comma separated toolset names from the headings). The `workspace` toolset is always included. Hide write tools with `X-MCP-Readonly: true` or `?read_only=true`; `switch-workspace` stays, because it only changes the default workspace of the connection.
 
@@ -67,12 +67,15 @@ On OAuth connections every tool outside the workspace toolset also takes an opti
 
 | Tool | Kind | Scope | Description |
 | --- | --- | --- | --- |
-| `create-template` | create | full | Create an email template. Reference it from send-email by ID or alias; publish it before use. |
+| `create-template` | create | full | Create an email template. Reference it from send-email by ID or alias; publish it before use. For an MJML template set editor to mjml and pass the MJML as source; read get-mjml-reference and run validate-mjml first. |
 | `get-template` | read | full | Retrieve a template with its content. |
 | `list-templates` | read | full | List templates in the workspace. |
-| `update-template` | update | full | Update a template draft. Publish it to make the change live. |
+| `update-template` | update | full | Update a template draft. Publish it to make the change live. For an MJML template send the full MJML as source; the HTML is recompiled from it. |
 | `delete-template` | delete | full | Permanently delete a template. |
 | `publish-template` | action | full | Publish the current template draft so new sends use it. |
+| `get-mjml-reference` | read | full | MJML components, attributes and defaults for the MJML version Emailit compiles with, the Temple variable guide ({{first_name}}, {{#if}}) and authoring rules. Read it before writing an MJML template or campaign. |
+| `validate-mjml` | read | full | Check MJML before saving it with create-template or update-template (editor mjml) or as campaign content. Returns valid and diagnostics (severity, code, message, line, tag, attribute); fix every error and validate again. |
+| `render-mjml` | read | full | Compile MJML to the HTML Emailit sends. Pass variables, e.g. {"first_name":"Ada","cf":{"plan":"Pro"}}, to also get rendered_html with Temple applied as one recipient would see it. |
 
 ## API keys (`api_keys`)
 
@@ -89,25 +92,32 @@ On OAuth connections every tool outside the workspace toolset also takes an opti
 
 | Tool | Kind | Scope | Description |
 | --- | --- | --- | --- |
-| `create-audience` | create | full | Create an audience (mailing list) for campaigns and automations. |
-| `get-audience` | read | full | Retrieve an audience with subscriber counts. |
-| `list-audiences` | read | full | List audiences in the workspace. |
-| `update-audience` | update | full | Rename an audience. |
+| `create-audience` | create | full | Create an audience (mailing list) for campaigns and automations, optionally with its settings. |
+| `get-audience` | read | full | Retrieve an audience with its settings, subscriber, unengaged and pending double opt-in counts. |
+| `list-audiences` | read | full | List audiences in the workspace. Archived audiences are hidden unless archived is "true" or "all". |
+| `update-audience` | update | full | Rename an audience or change its settings: visibility, public name, double opt-in, confirmation email, unengaged filter, archived. |
+| `merge-audiences` | update | full | Copy the subscribers of other audiences into this one. People already in it keep their status. Optionally delete the merged audiences. |
 | `delete-audience` | delete | full | Permanently delete an audience and its subscriber records. Contacts are kept. |
 | `list-audience-subscribers` | read | full | List subscribers of an audience, optionally only subscribed or unsubscribed. |
 | `get-audience-subscriber` | read | full | Retrieve one subscriber of an audience. |
 | `add-audience-subscriber` | create | full | Add an email address to an audience. Creates the contact if it does not exist. |
 | `update-audience-subscriber` | update | full | Update a subscriber, including subscribing or unsubscribing them from the audience. |
 | `remove-audience-subscriber` | delete | full | Remove a subscriber from an audience. The contact is kept. |
+| `bulk-update-audience-subscribers` | update | full | Subscribe or unsubscribe many subscribers of an audience: by subscriber ids, or every subscriber matching a filter (for example all unengaged ones). |
+| `bulk-remove-audience-subscribers` | delete | full | Remove many subscribers from an audience by subscriber ids, or every subscriber matching a filter. Contacts are kept. |
 
 ## Contacts (`contacts`)
 
 | Tool | Kind | Scope | Description |
 | --- | --- | --- | --- |
-| `create-contact` | create | full | Create a contact, optionally subscribing it to audiences and setting custom fields. |
+| `create-contact` | create | full | Create a contact, optionally subscribing it to audiences and setting custom fields, tags and a lead score. |
 | `get-contact` | read | full | Retrieve a contact by ID or email address. |
 | `list-contacts` | read | full | List contacts with search, audience, subscription, and custom-field filters. |
-| `update-contact` | destructive | full | Update a contact. Passing audiences replaces its audience memberships, and unsubscribed: true stops all marketing email to it. |
+| `update-contact` | destructive | full | Update a contact. Passing audiences replaces its audience memberships, tags replaces its tags (add_tags / remove_tags change them), score sets the lead score, and unsubscribed: true stops all marketing email to it. Changes start "contact updated", "tag added" and "score changed" automations. |
+| `add-contact-tags` | update | full | Add tags to a contact. Starts "tag added" automations and resumes automations waiting for the tag. |
+| `remove-contact-tags` | update | full | Remove tags from a contact. Starts "tag removed" automations. |
+| `list-contact-tags` | read | full | List the tags used in the workspace with how many contacts have each. |
+| `update-contact-score` | action | full | Add to, subtract from or set a contact's lead score. Starts "score changed" automations (e.g. leads above 50 enter a sales workflow). |
 | `delete-contact` | delete | full | Permanently delete a contact and its audience memberships. |
 | `bulk-delete-contacts` | delete | full | Permanently delete up to 100 contacts and their audience memberships. |
 | `bulk-add-contacts-to-audience` | update | full | Subscribe up to 100 contacts to an audience. |
@@ -115,6 +125,20 @@ On OAuth connections every tool outside the workspace toolset also takes an opti
 | `bulk-unsubscribe-contacts` | destructive | full | Unsubscribe up to 100 contacts from all marketing email. They stop receiving campaigns and automations. |
 | `bulk-resubscribe-contacts` | update | full | Resubscribe up to 100 contacts. Only do this when they asked to receive email again. |
 | `export-contacts` | read | full | Export contacts matching the filters as CSV text (email, names, subscription, audiences, custom fields). |
+
+## Segments (`segments`)
+
+| Tool | Kind | Scope | Description |
+| --- | --- | --- | --- |
+| `list-segment-fields` | read | full | List the fields, operators, and values that segment rules can use, including custom fields and audiences. |
+| `preview-segment` | read | full | Count and sample the contacts a segment definition would hold, without saving it. |
+| `create-segment` | create | full | Create a segment: a dynamic list of contacts from all contacts or chosen audiences, narrowed by filter rules. Campaigns can send to segments. Plans limit the number of segments (Pay as you go 3, Pro 10, Business 100). |
+| `get-segment` | read | full | Retrieve a segment with its current contact counts. |
+| `list-segments` | read | full | List segments in the workspace. |
+| `update-segment` | destructive | full | Update a segment. Sending audience_ids or conditions replaces them; the previous values can't be restored. |
+| `delete-segment` | delete | full | Delete a segment. Fails while a scheduled or sending campaign uses it; draft campaigns lose it. |
+| `get-segment-growth` | read | full | Daily members, joins and leaves of a tracked segment. |
+| `list-segment-contacts` | read | full | List the contacts currently in a segment. Tracked segments include when each contact joined. |
 
 ## Suppressions (`suppressions`)
 
@@ -147,10 +171,35 @@ On OAuth connections every tool outside the workspace toolset also takes an opti
 | `list-campaigns` | read | full | List marketing campaigns, optionally by status. |
 | `get-campaign` | read | full | Retrieve a campaign with its content, recipients, and stats. |
 | `create-campaign` | create | full | Create a draft campaign. Add recipients with update-campaign, then send with send-campaign. |
-| `update-campaign` | destructive | full | Update a draft campaign. Passing content replaces its body and passing recipients replaces the audience list (at least one audience must be included); the previous values can't be restored. |
+| `update-campaign` | destructive | full | Update a draft campaign. Passing content replaces its body and passing recipients replaces the audience and segment list (at least one must be included); the previous values can't be restored. With eCommerce (Pro, Business or Contract), content can use commerce tags: {{products source="best_sellers" limit="4"}}, {{coupon "key"}}, {{cart}}, {{customer.total_spent}}. |
 | `delete-campaign` | delete | full | Permanently delete a campaign that has not been sent. |
-| `send-campaign` | send | full | Send a campaign to its audiences now, or schedule it with scheduled_at. Delivers to real subscribers, so confirm with the user first. |
+| `send-campaign` | send | full | Send a campaign to its audiences now, or schedule it with scheduled_at, optionally spread out (throttled, recipient local time, best time per contact). Delivers to real subscribers, so confirm with the user first. |
+| `get-campaign-stats` | read | full | Results of a sent campaign: delivered, opens, clicks, bounces, unsubscribes, mailbox providers, A/B variant results with the leader and its significance, and with eCommerce attributed orders and revenue (conversion rate, revenue per recipient). |
 | `cancel-campaign` | destructive | full | Cancel a draft or sending campaign. Scheduled campaigns cannot be canceled; delete them to stop the send. Emails already delivered are not recalled. |
+
+## Commerce: products, orders, carts and coupons (`commerce`)
+
+| Tool | Kind | Scope | Description |
+| --- | --- | --- | --- |
+| `list-products` | read | full | List the product catalog used by product blocks ({{products ...}}), recommendations and order items. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `get-product` | read | full | Retrieve one product by Emailit id (prd_xxx) or your shop id. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `upsert-product` | update | full | Create a product, or update it when the shop id exists. Only the fields sent are changed. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `upsert-products` | update | full | Sync up to 1,000 products at once. Invalid ones are reported and skipped. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `delete-product` | delete | full | Delete a product from the catalog. Orders keep their item details. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `list-orders` | read | full | List orders, optionally by contact, status, or the campaign or automation they are attributed to. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `get-order` | read | full | Retrieve an order with its items and attribution. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `upsert-order` | update | full | Record an order from your shop. New orders are credited to the campaign or automation email the buyer last clicked (or opened) and update the buyer's purchase metrics. Sending the same id again updates it. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `update-order-status` | update | full | Mark an order paid, fulfilled, canceled or refunded. Canceled orders stop counting as revenue; refunds are subtracted. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `list-carts` | read | full | List shopping carts: active, abandoned (idle past the commerce settings delay) or converted. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `upsert-cart` | update | full | Record the buyer's current cart. Idle carts of known contacts become abandoned and emit cart.abandoned. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `list-coupons` | read | full | List coupons with how many codes are available, assigned and redeemed. Content uses them as {{coupon "key"}}. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `get-coupon` | read | full | Retrieve a coupon by id (cpn_xxx) or key. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `create-coupon` | create | full | Create a coupon. unique: a pool of single-use codes, one per recipient (add codes from your shop with add-coupon-codes); static: one code for everyone (static_code). static_code is also the fallback when a unique pool runs out. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `add-coupon-codes` | create | full | Add codes to a unique coupon, or generate random ones (then create the same codes in your shop). Duplicates are skipped. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `get-commerce-settings` | read | full | Currency, attribution windows (days after a click or an open) and the cart abandonment delay. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `update-commerce-settings` | update | full | Change the commerce currency, attribution windows or cart abandonment delay. Attribution changes apply to new orders. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). Requires the Admin role in the workspace. |
+| `get-commerce-overview` | read | full | Revenue, revenue credited to campaigns and automations, new vs returning customers, carts, top products and top campaigns for a date range (default last 30 days). eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
+| `get-contact-commerce` | read | full | A contact's purchase metrics (orders, spend, AOV, expected next order, churn risk), recent orders, open cart and recently viewed products. eCommerce: Pro, Business and Contract plans (403 plan_required on Pay as you go). |
 
 ## Automations (`automations`)
 
@@ -158,17 +207,30 @@ On OAuth connections every tool outside the workspace toolset also takes an opti
 | --- | --- | --- | --- |
 | `list-automations` | read | full | List automations with context, status, and name filters. |
 | `get-automation` | read | full | Retrieve an automation with its steps and connections. |
-| `create-automation` | create | full | Save a new automation as a draft: a trigger step, action steps, and connections between step keys. Saving runs nothing; steps run only after start-automation (for each matching event) or trigger-automation (one run). Each action does the same as one tool: send_email = send-email with a template, forward_email = forward-email, add_to_audience = add-audience-subscriber, remove_from_audience = remove-audience-subscriber, edit_contact = update-contact, create_contact = create-contact, add_to_suppressions = create-suppression, remove_from_suppressions = delete-suppression. wait, condition, experiment, run_automation and end only control the flow. Steps that call webhooks can only be added in the dashboard. |
+| `create-automation` | create | full | Save a new automation as a draft: a trigger step, action steps, and connections between step keys. Saving runs nothing; steps run only after start-automation (for each matching event) or trigger-automation (one run). Each action does the same as one tool: send_email = send-email with a template, forward_email = forward-email, add_to_audience = add-audience-subscriber, remove_from_audience = remove-audience-subscriber, update_subscription = bulk-unsubscribe/resubscribe, edit_contact = update-contact, add_tag/remove_tag = add/remove-contact-tags, update_score = update-contact-score, create_contact = create-contact, add_to_suppressions = create-suppression, remove_from_suppressions = delete-suppression, exit_automation = remove-contact-from-automation. Steps that call webhooks can only be added in the dashboard or the REST API. Flow steps: wait, wait_until (date / event / condition, with timeout), condition, goal (runs jump to it when the contact meets it), experiment, run_automation (enter or move to another automation), end_run, end. settings.exit_conditions cancels a contact's run when an event or condition matches (e.g. a purchase). Plans: goal steps and custom events (contact.on_event in exits, goals and waits) need Pro or Business; the contact.on_event trigger needs Business; segment triggers need a tracked segment (Pro and up); commerce triggers and events (contact.on_purchase, contact.abandoned_cart, contact.viewed_product, contact.back_in_stock) and commerce.* rules need eCommerce on Pro, Business or Contract (403 plan_required otherwise). Example "webinar": trigger contact.added_to_audience (registrants) -> wait_until date {type: "global", key: "webinar_date"} 1 day before -> send_email reminder -> wait_until date 1 hour before -> send_email; a goal on contact.on_event c:purchase -> add_tag customer -> exit_automation all -> run_automation onboarding; a separate automation on contact.score_changed threshold 50 starts the sales sequence. |
 | `update-automation` | destructive | full | Change an automation's name, description or settings, or replace its steps and connections (same step types as create-automation). Passing steps or connections replaces the whole graph; the previous steps can't be restored. |
 | `delete-automation` | delete | full | Delete an automation. New events no longer start runs; runs already in progress finish. |
 | `start-automation` | send | full | Start or resume an automation. From then on every event that matches its trigger starts a run that executes its steps for real, including sending emails and changing contacts (see get-automation for the steps). Each run uses 3 credits. |
 | `pause-automation` | action | full | Pause an automation so new events don't start runs. Runs already in progress keep going. |
 | `stop-automation` | destructive | full | Stop an automation and cancel every run in progress. Canceled runs can't be resumed, even if the automation is started again. |
 | `trigger-automation` | send | full | Start one run of a running automation now. The run executes the automation's steps right away (see get-automation), including sending real emails. The automation needs a system.manual trigger step; in contact automations pass the contact as payload.contact_id. |
-| `list-automation-runs` | read | full | List runs of an automation, optionally by status. |
+| `list-automation-runs` | read | full | List runs of an automation, optionally by status or contact. |
 | `get-automation-run` | read | full | Retrieve one automation run with its step history. |
+| `cancel-automation-run` | destructive | full | Cancel one running run: its waiting steps are canceled and no further steps run. Can't be undone. |
+| `remove-contact-from-automation` | destructive | full | Cancel every running run of this automation for one contact (by contact_id or email), e.g. when they bought and must leave a sales sequence. |
+| `list-contact-automation-runs` | read | full | List one contact's runs across all automations (latest 100), e.g. to see which workflows they are in. |
 | `get-automation-stats` | read | full | Return run totals by status and outcome for an automation. |
 | `get-automation-step-stats` | read | full | Return totals for one step, including the delivery funnel for send_email steps. |
+
+## Global values (`global_values`)
+
+| Tool | Kind | Scope | Description |
+| --- | --- | --- | --- |
+| `list-global-values` | read | full | List the workspace's global values: reusable values like a webinar date, booking link or offer URL, used as {{global.<key>}} in templates, automation steps and conditions. |
+| `get-global-value` | read | full | Retrieve one global value by ID or key. |
+| `create-global-value` | create | full | Create a global value, used as {{global.<key>}}. Automations can wait until a date value ("1 day before global.webinar_date"). |
+| `update-global-value` | update | full | Change a global value. Emails sent from then on use the new value, and so do runs that reach a Wait until step afterwards; runs already waiting keep the date they read. |
+| `delete-global-value` | delete | full | Delete a global value. Templates using it render it empty. |
 
 ## Forms (`forms`)
 
@@ -187,8 +249,8 @@ On OAuth connections every tool outside the workspace toolset also takes an opti
 
 | Tool | Kind | Scope | Description |
 | --- | --- | --- | --- |
-| `verify-email` | external | full | Check whether one address is deliverable (syntax, MX, disposable, role, and optional SMTP checks). Uses verification credits. |
-| `create-verification-list` | create | full | Verify up to 10,000 addresses in the background. Uses one verification credit per address; poll get-verification-list for progress. |
+| `verify-email` | external | full | Check whether one address is deliverable. Result is safe, role, catch_all, unknown, inbox_full, disabled, disposable or invalid. Uses verification credits. |
+| `create-verification-list` | create | full | Verify up to 10,000 addresses in the background with the full mailbox check. Uses verification credits for each address; poll get-verification-list for progress and result counts. |
 | `list-verification-lists` | read | full | List bulk verification lists with their progress. |
 | `get-verification-list` | read | full | Retrieve a verification list with progress and result counts. |
 | `get-verification-list-results` | read | full | Return per-address results of a verification list, optionally by status or result. |
@@ -199,3 +261,9 @@ On OAuth connections every tool outside the workspace toolset also takes an opti
 | --- | --- | --- | --- |
 | `list-events` | read | full | List workspace events (email delivered, bounced, clicked, contact created, and more), newest first. |
 | `get-event` | read | full | Retrieve one event with its full payload. |
+| `send-event` | create | events | Record a workspace-defined event (type "w:<name>", validated against its definition) or a custom event (type "c:<name>", any JSON properties). Optionally attribute it to a contact by email or contact_id. Pro and Business plans (up to 100 / 1,000 event types); Pay as you go gets 403 plan_required. |
+| `list-workspace-events` | read | full | List the workspace-defined event types (sent as w:<name>) with their typed properties. |
+| `get-workspace-event` | read | full | Retrieve one workspace event definition. |
+| `create-workspace-event` | create | full | Define a workspace event and its typed properties (string, number, date, boolean). Send it afterwards as w:<name>. Pro and Business plans. |
+| `update-workspace-event` | update | full | Update a workspace event definition. `properties`, when given, replaces the whole list. Stored events are not changed. |
+| `delete-workspace-event` | delete | full | Delete a workspace event definition. Stored events are kept; new events of this type are rejected. |

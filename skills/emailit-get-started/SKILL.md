@@ -74,4 +74,5 @@ Some clients cannot run OAuth, such as the xAI API or a CI job. In that case the
 | Fewer tools than expected | Toolsets trimmed, read only mode, or a sending API key | Check the server URL query and headers, or use full access |
 | "Domain not verified" on send | DNS not published or not verified yet | `emailit-domain-setup` |
 | "Workspace not verified" (`unverified_workspace_recipient`) on send | New workspaces can only send to their members' account emails until Emailit verifies the workspace | Send the test to the address the user signs in with |
-| "Pending verification" (`pending_review`) with all records valid | On pay as you go plans, domains registered less than 30 days ago get a manual review | Wait for the review, or upgrade to Pro or Business |
+| "Pending verification" (`pending_review`) with all records valid | On pay as you go plans, domains registered less than 30 days ago get a manual review once their records pass | Wait for the review, or upgrade to Pro or Business |
+| "Denied" (`denied`) | Emailit reviewed the domain and didn't approve it | Read `denial_reason` and contact support if it's a mistake |

@@ -43,21 +43,23 @@ Never send to purchased or scraped lists. Emailit requires consent from every re
 
 ## Tools by area
 
-The server exposes 113 tools. Clients may trim them with toolsets, so some may be missing.
+The server exposes 166 tools. Clients may trim them with toolsets, so some may be missing.
 
 | Area | Main tools |
 | --- | --- |
 | Workspace | `get-current-workspace`, `list-workspaces`, `switch-workspace`, `create-workspace` |
 | Emails | `send-email`, `list-emails`, `get-email`, `get-email-body`, `get-email-meta`, `cancel-email`, `retry-email`, `forward-email` |
 | Domains and DMARC | `create-domain`, `verify-domain`, `list-domains`, `get-dmarc-stats`, `list-dmarc-sources` |
-| Templates | `create-template`, `update-template`, `publish-template` |
+| Templates and MJML | `create-template`, `update-template`, `publish-template`, `get-mjml-reference`, `validate-mjml`, `render-mjml` |
 | Audiences and contacts | `create-audience`, `add-audience-subscriber`, `create-contact`, `list-contacts`, `export-contacts` |
+| Segments | `list-segment-fields`, `preview-segment`, `create-segment`, `list-segment-contacts`, `get-segment-growth` |
 | Suppressions | `list-suppressions`, `create-suppression`, `delete-suppression` |
 | Campaigns | `create-campaign`, `update-campaign`, `send-campaign`, `cancel-campaign` |
 | Automations | `create-automation`, `start-automation`, `list-automation-runs`, `get-automation-stats` |
+| Commerce (Pro, Business, Contract) | `upsert-products`, `upsert-order`, `upsert-cart`, `create-coupon`, `get-commerce-overview`, `get-contact-commerce` |
 | Forms | `create-form`, `publish-form` |
 | Verification | `verify-email`, `create-verification-list`, `get-verification-list-results` |
-| Webhooks and events | `create-webhook`, `test-webhook`, `list-events` |
+| Webhooks and events | `create-webhook`, `test-webhook`, `list-events`, `send-event`, `create-workspace-event` |
 | API keys | `create-api-key`, `list-api-keys`, `regenerate-api-key` |
 
 The full list with scopes is in `references/tools.md`.
@@ -66,6 +68,8 @@ The full list with scopes is in `references/tools.md`.
 
 - `sending` scope covers `get-current-workspace`, `list-workspaces`, `switch-workspace`, and sending: `send-email`, `update-email`, `cancel-email`, `retry-email`, `forward-email`. It cannot read emails back (`list-emails`, `get-email`) or list domains.
 - `full` scope covers everything. A connection can hold both.
+- `events` is an API key scope only. It covers `send-event` and nothing else, not even reading events back. On OAuth, `send-event` needs `full`.
+- Workspace and custom events (`send-event`, workspace event definitions) and website tracking are on Pro and Business (up to 100 / 1,000 event types). Pay as you go workspaces get `403 plan_required`; suggest an upgrade instead of retrying.
 
 On OAuth, the AI client requests the scopes when it connects (both, unless it asks for fewer), the consent page lists them, and the user picks the workspaces. A sending-only OAuth connection still lists every tool, and the others return an insufficient scope error. A sending API key hides the tools it cannot call.
 
@@ -91,7 +95,7 @@ When a tool returns an insufficient scope error, tell the user. On OAuth, reconn
 | 429 | Rate limited | Wait, then retry with fewer calls |
 | 5xx | Emailit error | Retry later; do not loop |
 
-Sending is limited per workspace: messages per second and per day, set for each workspace (2 per second and 5,000 per day when none are set). Other tools are not covered by these limits. A 429 on `send-email` means wait for `retry_after` seconds. Details are in `references/rest-api.md`.
+Sending is limited per workspace: messages per second and per day, set for each workspace (2 per second and 5,000 per day when none are set). Free Pay as you go workspaces can send 100 per day until their first credit purchase, which raises that to 5,000. Other tools are not covered by these limits. A 429 on `send-email` means wait for `retry_after` seconds. Details are in `references/rest-api.md`.
 
 ## Common tasks
 

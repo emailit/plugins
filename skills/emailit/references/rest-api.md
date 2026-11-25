@@ -51,15 +51,17 @@ Host `smtp.emailit.com`, port `587` with STARTTLS, username `emailit`, password 
 | Domains | `GET /domains`, `POST /domains`, `GET /domains/:id`, `POST /domains/:id`, `DELETE /domains/:id`, `POST /domains/:id/verify` |
 | DMARC | `GET /domains/:id/dmarc/reports`, `GET /domains/:id/dmarc/reports/:report_id`, `POST /domains/:id/dmarc/reports`, `GET /domains/:id/dmarc/forensic`, `GET /domains/:id/dmarc/forensic/:report_id`, `GET /domains/:id/dmarc/stats`, `GET /domains/:id/dmarc/sources`, `GET /domains/:id/dmarc/countries`, `GET /domains/:id/dmarc/asns`, `GET /domains/:id/dmarc/reporters` |
 | Templates | `GET /templates`, `POST /templates`, `GET /templates/:id`, `POST /templates/:id`, `DELETE /templates/:id`, `POST /templates/:id/publish` |
+| MJML | `POST /mjml/validate`, `POST /mjml/render`, `GET /mjml/reference` |
 | API keys | `GET /api-keys`, `POST /api-keys`, `GET /api-keys/:id`, `POST /api-keys/:id`, `DELETE /api-keys/:id`, `POST /api-keys/:id/regenerate` |
 | Audiences | `GET /audiences`, `POST /audiences`, `GET /audiences/:id`, `POST /audiences/:id`, `DELETE /audiences/:id` |
 | Subscribers | `GET /audiences/:id/subscribers`, `POST /audiences/:id/subscribers`, `GET /audiences/:id/subscribers/:subscriberId`, `POST /audiences/:id/subscribers/:subscriberId`, `DELETE /audiences/:id/subscribers/:subscriberId` |
-| Contacts | `GET /contacts`, `POST /contacts`, `GET /contacts/:id`, `POST /contacts/:id`, `DELETE /contacts/:id`, `POST /contacts/bulk`, `GET /contacts/export`, `POST /contacts/export` |
+| Contacts | `GET /contacts`, `POST /contacts`, `GET /contacts/:id`, `POST /contacts/:id`, `DELETE /contacts/:id`, `POST /contacts/bulk`, `GET /contacts/export`, `POST /contacts/export`, `GET /contacts/tags`, `POST /contacts/:id/tags`, `DELETE /contacts/:id/tags`, `POST /contacts/:id/score` |
 | Suppressions | `GET /suppressions`, `POST /suppressions`, `GET /suppressions/:id`, `POST /suppressions/:id`, `DELETE /suppressions/:id` |
 | Webhooks | `GET /webhooks`, `POST /webhooks`, `GET /webhooks/:id`, `POST /webhooks/:id`, `DELETE /webhooks/:id`, `POST /webhooks/:id/test`, `POST /webhooks/:id/reset-secret`, `POST /webhooks/:id/retry-failed`, `POST /webhooks/:id/requests/:requestId/retry` |
 | Events | `GET /events`, `GET /events/:id` |
 | Campaigns | `GET /campaigns`, `POST /campaigns`, `GET /campaigns/:id`, `POST /campaigns/:id`, `DELETE /campaigns/:id`, `POST /campaigns/:id/send`, `POST /campaigns/:id/cancel` |
-| Automations | `GET /automations`, `POST /automations`, `GET /automations/:id`, `POST /automations/:id`, `DELETE /automations/:id`, `POST /automations/:id/start`, `POST /automations/:id/pause`, `POST /automations/:id/stop`, `POST /automations/:id/trigger`, `GET /automations/:id/runs`, `GET /automations/:id/runs/:runId`, `GET /automations/:id/stats`, `GET /automations/:id/steps/:stepKey/stats` |
+| Automations | `GET /automations`, `POST /automations`, `GET /automations/:id`, `POST /automations/:id`, `DELETE /automations/:id`, `POST /automations/:id/start`, `POST /automations/:id/pause`, `POST /automations/:id/stop`, `POST /automations/:id/trigger`, `GET /automations/:id/runs`, `GET /automations/:id/runs/:runId`, `POST /automations/:id/runs/:runId/cancel`, `POST /automations/:id/exit`, `GET /automations/runs`, `GET /automations/:id/stats`, `GET /automations/:id/steps/:stepKey/stats` |
+| Global values | `GET /global-values`, `POST /global-values`, `GET /global-values/:id`, `POST /global-values/:id`, `DELETE /global-values/:id` |
 | Forms | `GET /forms`, `POST /forms`, `GET /forms/:id`, `POST /forms/:id`, `DELETE /forms/:id`, `POST /forms/:id/publish`, `POST /forms/:id/unpublish`, `POST /forms/:id/reset-token` |
 | Verification | `POST /email-verifications`, `GET /email-verification-lists`, `POST /email-verification-lists`, `GET /email-verification-lists/:id`, `GET /email-verification-lists/:id/results`, `GET /email-verification-lists/:id/export` |
 
@@ -77,7 +79,7 @@ Errors return JSON with `error` and `message`, and sometimes `errors` with per f
 
 ## Limits
 
-- Sending (`POST /emails`) is limited per workspace: messages per second and messages per day, each recipient counting as one message. A workspace without its own limits gets 2 per second and 5,000 per day. The `ratelimit-limit` and `ratelimit-daily-limit` response headers show the workspace's values, and `ratelimit-remaining` and `ratelimit-daily-remaining` what is left.
+- Sending (`POST /emails`) is limited per workspace: messages per second and messages per day, each recipient counting as one message. A workspace without its own limits gets 2 per second and 5,000 per day. Free Pay as you go workspaces (no credits bought yet) get 100 per day; any credit purchase or a Pro or Business plan raises that to 5,000. The `ratelimit-limit` and `ratelimit-daily-limit` response headers show the workspace's values, and `ratelimit-remaining` and `ratelimit-daily-remaining` what is left.
 - Over either limit the API returns 429 with `retry_after` in seconds (until midnight UTC for the daily limit). Slow down and retry with backoff.
 - These limits apply to sending only. A few endpoints have their own: `POST /emails/:id/forward` allows 3 forwards an hour per workspace, and `POST /webhooks/:id/test` 5 calls a minute.
 - To raise the sending limits, request an increase on the dashboard or contact support.

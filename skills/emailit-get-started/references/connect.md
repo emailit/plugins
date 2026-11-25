@@ -101,7 +101,7 @@ Add these to the server URL or as headers to expose fewer tools:
 | Only some toolsets | `?toolsets=` | `X-MCP-Toolsets` | `emails,domains,events` |
 | Hide write tools | `?read_only=true` | `X-MCP-Readonly` | `true` |
 
-Toolsets: `emails`, `domains`, `dmarc`, `templates`, `api_keys`, `audiences`, `contacts`, `suppressions`, `webhooks`, `campaigns`, `automations`, `forms`, `verification`, `events`. The `workspace` toolset is always included, whatever toolsets you pick.
+Toolsets: `emails`, `domains`, `dmarc`, `templates`, `api_keys`, `audiences`, `segments`, `contacts`, `suppressions`, `webhooks`, `campaigns`, `automations`, `commerce`, `forms`, `verification`, `events`. The `workspace` toolset is always included, whatever toolsets you pick.
 
 ## Disconnect
 

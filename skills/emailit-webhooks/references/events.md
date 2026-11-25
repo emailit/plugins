@@ -14,7 +14,9 @@
 | Verification | `email_verification.created`, `email_verification.updated`, `email_verification_list.created`, `email_verification_list.updated` |
 | Campaigns | `campaign.created`, `campaign.updated`, `campaign.deleted`, `campaign.scheduled`, `campaign.queued`, `campaign.sending`, `campaign.testing`, `campaign.sent`, `campaign.canceled`, `campaign.archived` |
 
-`email.held` (Emailit held the email: the API key is set to hold, the workspace is out of credits or suspended, the sending domain is paused, or the spam check scored it too high) and `subscriber.resubscribed` (a subscriber rejoined an audience; `subscriber.updated` fires too) are sent, but they are not in the event name list that `create-webhook`, `update-webhook`, and `test-webhook` accept. To receive them through MCP, create the webhook with `all_events: true`.
+`email.held` means Emailit held the email: the API key is set to hold, the workspace is out of credits or suspended, the sending domain is paused, or the spam check scored it too high.
+
+`subscriber.resubscribed` (a subscriber rejoined an audience; `subscriber.updated` fires too) is sent, but it is not in the event name list that `create-webhook`, `update-webhook`, and `test-webhook` accept. To receive it through MCP, create the webhook with `all_events: true`.
 
 ## Typical subscriptions
 

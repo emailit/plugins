@@ -50,7 +50,8 @@ Then call `get-domain` and report each record's `status`: `ok`, `missing` (not f
 
 - All required records `ok` and `verification_status` is `verified`: done. Suggest sending a test with `send-email`.
 - A record `missing`, `invalid`, or `error`: read its `error` and use the table in `references/troubleshooting.md`.
-- Records are fine but `verification_status` is `pending_review` (`manual_review_required: true`): on pay as you go plans, domains registered less than 30 days ago get a manual review. Tell the user Emailit reviews it and there is nothing else to fix.
+- Records are fine but `verification_status` is `pending_review` (`manual_review_required: true`): on pay as you go plans, domains registered less than 30 days ago get a manual review, which starts once SPF, DKIM and the return path pass. Tell the user Emailit reviews it, they get a notification when it's done, and there is nothing else to fix.
+- `verification_status` is `denied`: Emailit reviewed the domain and didn't approve it. Show the user `denial_reason`. The domain can't send on any plan, and `verify-domain` or adding it again won't change that. Point them to support if they think it's a mistake.
 
 Do not call `verify-domain` in a tight loop. If records are missing, wait for the user to fix them.
 

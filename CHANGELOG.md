@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2.0
+
+- The `segments` and `commerce` toolsets are listed for every connection and API key, and `update-campaign` and the automation tools take segment recipients, segment and commerce triggers, and commerce rules. Segments work on every plan; commerce tools need Pro, Business or Contract and return `403 plan_required` on Pay as you go. The skills cover both. The server has 166 tools.
+- MJML is in beta for every workspace, so `get-mjml-reference`, `validate-mjml` and `render-mjml` are listed for every connection and API key, `create-template` and `update-template` take `editor: "mjml"` with the MJML in `source`, and `create-campaign` and `update-campaign` take `content_type: "mjml"`. Emailit validates the MJML and compiles the HTML. The campaigns skill says when to write MJML and the server instructions explain the steps.
+- Skills: a Pay as you go domain's manual review starts once SPF, DKIM and the return path pass, and a domain Emailit doesn't approve has `verification_status: "denied"` with the reason in `denial_reason`. The domain setup and get-started skills explain both.
+- `server.json` describes the hosted server for the official MCP Registry, where it's listed as `com.emailit/emailit`.
+- Perplexity can import the plugin from GitHub (**Plugins > Add custom > Import plugin from GitHub**). The README says how, and validation checks Perplexity's limits on skills, bundle size and description length.
+
+## 1.1.0
+
+- Six event tools: `send-event` records a workspace-defined (`w:<name>`) or custom (`c:<name>`) event, and `list-workspace-events`, `get-workspace-event`, `create-workspace-event`, `update-workspace-event` and `delete-workspace-event` manage the definitions. `list-events` takes a `scope` filter (`system`, `workspace`, `custom`). The server has 119 tools.
+- API keys can have the `events` scope, which only allows `send-event`. On OAuth, `send-event` needs `full`.
+- Skills: free Pay as you go workspaces can send 100 emails a day until their first credit purchase, which raises the limit to 5,000. The skills now say so when they explain sending limits and `429` responses.
+- `get-campaign-stats` returns a sent campaign's results: delivered, opens, clicks, bounces, unsubscribes, mailbox providers and A/B results. `create-campaign` and `update-campaign` take campaign settings (smart sending, skip unengaged contacts, UTM parameters, tags) and an `ab_test`, and `send-campaign` takes a `send_strategy` (throttled, recipient local time, best time per contact). The campaigns skill covers them. The server has 120 tools.
+- Skills: campaigns render with Temple, so the campaigns skill now explains fallbacks (`{{first_name|"there"}}`) and `{{#if}}` blocks, and that unknown `{{...}}` text renders as empty.
+- Audience tools: `merge-audiences` merges lists (optionally deleting the merged ones), and `bulk-update-audience-subscribers` and `bulk-remove-audience-subscribers` change many subscribers of one audience at once. `create-audience`, `update-audience` and `get-audience` cover the new settings: visibility, public name and description, double opt-in, confirmation email, the unengaged filter and archiving. `list-audiences` hides archived audiences unless asked. The campaigns skill explains them and the `{{manage_subscriptions_url}}` merge tag. The server has 123 tools.
+- Automations: the campaigns skill covers exit conditions, goals, **Wait until** steps, tags, lead score, subscription changes and moving contacts between automations, with a webinar example.
+- New tools: `add-contact-tags`, `remove-contact-tags`, `list-contact-tags`, `update-contact-score`, `cancel-automation-run`, `remove-contact-from-automation`, `list-contact-automation-runs`, and the `global_values` toolset. The server has 135 tools.
+- Webhook tools accept workspace and custom events (`w:<name>`, `c:<name>`, `w:*`, `c:*`) and `subscriber.resubscribed`, and their descriptions say which events **All events** leaves out.
+- Workspace and custom events, website tracking and automation goal steps are on Pro and Business, and the custom event trigger on Business, as on the pricing page. The skills say so, and the tools return `403 plan_required` on other plans.
+
 ## 1.0.4
 
 - Release notes reworded. No changes to the skills or the MCP server.

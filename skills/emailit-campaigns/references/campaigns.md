@@ -18,6 +18,9 @@
 | `{{email}}` | Contact email |
 | `{{cf.<field>}}` | Custom field value, for example `{{cf.plan}}` |
 | `{{unsubscribe_url}}` | One click unsubscribe link for this contact |
+| `{{manage_subscriptions_url}}` | This contact's manage subscriptions page, where they choose their lists (empty in test sends) |
+
+Campaigns render with Temple: `{{first_name|"there"}}` gives a fallback for an empty value, and `{{#if cf.plan}}...{{else}}...{{/if}}` shows a block only when the field has a value. Custom fields also work as `{{custom_fields.<field>}}`. Any other `{{...}}` text renders as empty.
 
 ## HTML starter
 
@@ -56,6 +59,8 @@ Email clients support a narrow subset of HTML and CSS. Use tables for layout, in
 ## Content type
 
 Use `content_type: "html"` when writing the body in a tool call, or `"text"` for a plain text campaign. Leave campaigns built in the dashboard editor in the editor's format and change their copy there.
+
+For a designed, responsive email, write MJML instead of hand-coded tables: read `get-mjml-reference` for the components and Temple rules, check the MJML with `validate-mjml` and fix every error until `valid` is true, then pass it as `content` with `content_type: "mjml"`. Emailit compiles the HTML (any `html` you send is ignored), and `render-mjml` with `variables` shows what one recipient gets. The same MJML works as a template: `create-template` with `editor: "mjml"` and the MJML as `source`. MJML is in beta.
 
 ## Scheduling
 
