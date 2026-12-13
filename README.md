@@ -1,4 +1,4 @@
-# Emailit plugin for ChatGPT, Codex, Claude, Cursor, Grok, and Perplexity
+# Emailit plugin for ChatGPT, Codex, Claude, Cursor, Grok, Perplexity, and Gemini CLI
 
 The official [Emailit](https://emailit.com) plugin. It connects your AI assistant to the hosted Emailit MCP server, so it can send transactional email, check delivery, set up and verify sending domains, investigate bounces, manage contacts and audiences, run campaigns and automations, and configure webhooks. It also ships skills that teach the assistant how to integrate the Emailit API and SDKs into your code.
 
@@ -8,7 +8,7 @@ You sign in with your Emailit account through OAuth and choose which workspaces 
 
 | Part | Description |
 | --- | --- |
-| MCP server | `https://api.emailit.com/mcp`, 166 tools across emails, domains, DMARC, templates and MJML, audiences, segments, commerce, contacts, global values, suppressions, campaigns, automations, forms, verification, webhooks, events, API keys, and workspaces |
+| MCP server | `https://api.emailit.com/mcp`, 167 tools across emails, domains, DMARC, templates and MJML, audiences, segments, commerce, contacts, global values, suppressions, campaigns, automations, forms, verification, webhooks, events, API keys, and workspaces |
 | `emailit` skill | Choosing MCP or REST, safe sending, IDs, errors, and the full tool list |
 | `emailit-get-started` skill | Connect, confirm the workspace, check a domain, send a first test email |
 | `emailit-domain-setup` skill | Add a domain, publish DNS records at any provider, verify, and fix failures |
@@ -62,6 +62,14 @@ On grok.com, open **Connectors > New Connector > Custom** and enter `https://api
 
 Open **Plugins**, choose **Add custom > Import plugin from GitHub**, and paste `https://github.com/emailit/plugins`. Then select the **emailit** connector to sign in. Plugins with skills need a Perplexity plan that includes Computer.
 
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/emailit/plugins
+```
+
+Gemini CLI opens a browser to sign in to Emailit the first time it uses the server. The extension also adds the skills.
+
 ## Access and security
 
 - **OAuth 2.1 with PKCE.** Your assistant never sees your password. The assistant requests **sending** access (send and manage sent email), **full** access (everything), or both, which is the default. The consent page lists what it will be able to do, and you choose which workspaces it can use.
@@ -104,6 +112,7 @@ This repository is published from Emailit's main repository, and each release re
 | `.cursor-plugin/` | Cursor |
 | `.claude-plugin/`, `.mcp.json` | Claude Code, Claude directory, Grok |
 | `.grok-plugin/plugin.json` | Grok |
+| `gemini-extension.json` | Gemini CLI |
 | `.agents/plugins/marketplace.json` | Codex marketplace |
 
 ## Support

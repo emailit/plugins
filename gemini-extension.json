@@ -1,0 +1,11 @@
+{
+  "name": "emailit",
+  "version": "1.2.0",
+  "description": "Send transactional email, run campaigns and automations, manage contacts and sending domains, and fix deliverability with Emailit.",
+  "mcpServers": {
+    "emailit": {
+      "type": "http",
+      "url": "https://api.emailit.com/mcp"
+    }
+  }
+}

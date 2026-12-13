@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `get-email` and `list-emails` return `bounce_reason` for a bounced email: why it bounced (`category`, `title`, `description`, `advice`), a `docs_url` to the section of the bounce reasons guide that explains the fix, the receiving server's reply, and whether the address is now suppressed (`suppressed`, and `suppressed_until` for a temporary suppression such as a full mailbox's). The deliverability skill reads it first.
+- New tool `get-email-deliveries` lists every delivery attempt of an email: the receiving server's reply as `response`, `smtp_code` and `smtp_enhanced_code`, what a failed reply means as `category`, plus `attempt`, `mx_host` and `next_retry_at`. The REST API has the same at `GET /v2/emails/{id}/deliveries`. The server has 167 tools.
+- Gemini CLI: `gemini-extension.json` makes the repository a Gemini CLI extension (`gemini extensions install https://github.com/emailit/plugins`) with the hosted server and the skills. Validation checks its name, version and server URL.
+
 ## 1.2.0
 
 - The `segments` and `commerce` toolsets are listed for every connection and API key, and `update-campaign` and the automation tools take segment recipients, segment and commerce triggers, and commerce rules. Segments work on every plan; commerce tools need Pro, Business or Contract and return `403 plan_required` on Pay as you go. The skills cover both. The server has 166 tools.

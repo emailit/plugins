@@ -26,7 +26,8 @@ Trigger `config` can narrow when it fires:
 
 | Action | contact | email | event | Config |
 | --- | --- | --- | --- | --- |
-| `send_email` | yes | yes | yes | `type: "template"`, `template_id`; optional `from`, `subject`, `reply_to`, `to`, `email_type` (`marketing` default in contact context, or `transactional`) |
+| `send_email` | yes | yes | yes | `type: "template"` with `template_id`, or `type: "mjml"` with `source`, `subject`, `from`; optional `from`, `from_name`, `subject`, `reply_to`, `to`, `text`, `email_type` (`marketing` default in contact context, or `transactional`) |
+| `send_notification_email` | yes | yes | yes | `to` (address, comma-separated, or array up to 10), `subject`; `content_type` (`text` default, or `mjml` with `source`), optional `message`, `text`, `include_details` (default `true`; fills `{{notification_details}}` in MJML), `from`, `from_name`, `reply_to` |
 | `wait` | yes | yes | yes | `seconds` (up to 2592000, 30 days) |
 | `wait_until` | yes | dates only | dates only | `mode` `date` / `event` / `condition` (see below) |
 | `condition` | yes | yes | yes | `filter` (see Conditions) |

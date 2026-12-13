@@ -43,7 +43,7 @@ Never send to purchased or scraped lists. Emailit requires consent from every re
 
 ## Tools by area
 
-The server exposes 166 tools. Clients may trim them with toolsets, so some may be missing.
+The server exposes 167 tools. Clients may trim them with toolsets, so some may be missing.
 
 | Area | Main tools |
 | --- | --- |

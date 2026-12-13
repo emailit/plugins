@@ -12,19 +12,21 @@ Answer with evidence from the account, not general advice. Pull the data first, 
 1. Find it: `list-emails` with `rcpt_to`, `subject`, or `mail_from`, plus `date_from` and `date_to`. Use `status` to narrow to `bounced`, `failed`, `rejected`, `suppressed`, `complained`, or `held`.
 2. Open it: `get-email` with the ID. Read:
    - `status`: the current state. Meanings are in `references/statuses.md`.
-   - `deliveries[]`: each delivery attempt with `status`, `output` (the receiving server's SMTP reply), and `details`. The SMTP reply is the most useful evidence for a bounce.
+   - `bounce_reason` (bounced emails only, otherwise `null`): start here for a bounce. `category` (such as `invalid_recipient`, `mailbox_full`, `reputation_block`, `auth_failure`), `title`, `description` and `advice` say why it bounced and what to do; `response` is the receiving server's reply, `source` says whether it was refused during delivery (`smtp`), reported later (`dsn`), ran out of retries (`retries_exhausted`) or was never sent (`not_sent`), `suppressed` says whether the address is now suppressed (`suppressed_until` when only for a while) and `docs_url` links to the fix in the bounce reasons guide. Only `invalid_recipient`, `inactive_mailbox` and `bad_domain` mean the address itself is bad; `reputation_block` is about the sending IP, which Emailit retries from another IP.
    - `spam_score` and `spam_checks`: Emailit's own content scan.
    - `sending_domain`: the SPF, DKIM, DMARC, and return path status of the domain it was sent from.
-3. Explain the cause in plain words, quoting the SMTP reply. Then give one concrete fix.
+3. For every delivery attempt: `get-email-deliveries` with the ID. Each entry has `status`, `attempt`, `response` (the receiving server's reply on one line, or the DNS or connection error), `smtp_code`, `smtp_enhanced_code`, `category` (what a failed reply means, the same keys as `bounce_reason.category`), `mx_host`, `next_retry_at` and Emailit's `details`. Read it for an email that is still `attempted` or was delivered late.
+4. Explain the cause in plain words, quoting the SMTP reply. Then give one concrete fix.
 
-Common SMTP replies:
+Common SMTP replies (`bounce_reason.docs_url` links to the full explanation and fix for each reason):
 
 | Reply contains | Meaning | Fix |
 | --- | --- | --- |
 | `550 5.1.1`, "user unknown", "does not exist" | Hard bounce: the mailbox does not exist | Remove the address. Emailit suppresses it automatically if auto suppression is on |
-| `552`, "mailbox full", "over quota" | Mailbox full | Retry later with `retry-email`; remove if it repeats |
+| `452 4.2.2`, `552`, "mailbox full", "over quota" | Mailbox full | Emailit retries it over a day, then bounces it and may suppress the address for 30 days (`suppressed_until`). Remove the address if it repeats |
 | `421`, `451`, "try again later", "rate limited" | Temporary deferral | Nothing; Emailit retries. Status stays `attempted` meanwhile |
-| `550 5.7.1`, "spam", "policy", "blocked" | Content or reputation block | Check DMARC alignment, spam score, links, and recent complaint rate |
+| "blocked using", "block list", "banned sending IP" | Emailit's sending IP is listed (`reputation_block`) | Emailit retries from another IP; `retry-email` if it bounced after retries |
+| `550 5.7.1`, "spam", "policy", "reputation of the sending domain" | Content or domain block | Check DMARC alignment, spam score, links, and recent complaint rate |
 | "SPF", "DKIM", "DMARC", "authentication" | Authentication failed | Fix the domain records (`emailit-domain-setup`) |
 
 ## Investigate a trend
