@@ -1,12 +1,10 @@
 # Emailit SDK examples by language
 
-Every example reads the key from `EMAILIT_API_KEY` and the sender from `EMAIL_FROM`. Replace recipients and content.
+Every example reads the key from `EMAILIT_API_KEY` and the sender from `EMAIL_FROM`. Replace recipients and content. Add each package to the project's dependency file, and ask the user before you run their package manager.
 
 ## Node.js
 
-```bash
-npm install @emailit/node
-```
+Package: `@emailit/node` on npm.
 
 ```js
 import { Emailit } from '@emailit/node';
@@ -36,9 +34,7 @@ const transport = nodemailer.createTransport({
 
 ## Python
 
-```bash
-pip install emailit
-```
+Package: `emailit` on PyPI.
 
 ```python
 import os
@@ -69,9 +65,7 @@ DEFAULT_FROM_EMAIL = os.environ["EMAIL_FROM"]
 
 ## PHP
 
-```bash
-composer require emailit/emailit-php
-```
+Package: `emailit/emailit-php` on Packagist.
 
 ```php
 $emailit = Emailit::client(getenv('EMAILIT_API_KEY'));
@@ -87,9 +81,7 @@ echo $email->id;
 
 ## Laravel
 
-```bash
-composer require emailit/emailit-laravel
-```
+Package: `emailit/emailit-laravel` on Packagist.
 
 `.env`:
 
@@ -122,9 +114,7 @@ Emailit::emails()->send([
 
 ## Go
 
-```bash
-go get github.com/emailit/emailit-go/v2
-```
+Module: `github.com/emailit/emailit-go/v2`.
 
 ```go
 client := emailit.NewClient(os.Getenv("EMAILIT_API_KEY"))
@@ -146,9 +136,7 @@ fmt.Println(email.Id)
 
 ## Ruby
 
-```bash
-gem install emailit
-```
+Package: `emailit` on RubyGems.
 
 ```ruby
 client = Emailit::EmailitClient.new(ENV.fetch("EMAILIT_API_KEY"))
@@ -205,9 +193,7 @@ spring.mail.properties.mail.smtp.starttls.enable=true
 
 ## .NET
 
-```bash
-dotnet add package Emailit
-```
+Package: `Emailit` on NuGet.
 
 ```csharp
 using Emailit;

@@ -16,19 +16,21 @@ Write production ready code that sends through Emailit. Detect the project's lan
 5. **Make sends idempotent**: pass an `Idempotency-Key` header derived from your own ID (for example `order-1234-shipped`). Emailit returns the first response for repeats within 24 hours.
 6. **Handle errors by type**: retry 429 and 5xx with backoff; do not retry 400, 401, 403, or 422.
 
-## Install and send
+## SDKs and clients
 
-| Language | Install | Client |
+Emailit publishes these SDKs from github.com/emailit. Add the one for the project's language to its dependency file, and ask the user before you run their package manager.
+
+| Language | Package | Client |
 | --- | --- | --- |
-| Node.js 18+ | `npm install @emailit/node` | `new Emailit(process.env.EMAILIT_API_KEY)` |
-| Python 3.7+ | `pip install emailit` | `EmailitClient(os.environ["EMAILIT_API_KEY"])` |
-| PHP 8.1+ | `composer require emailit/emailit-php` | `Emailit::client(getenv('EMAILIT_API_KEY'))` |
-| Laravel 10+ | `composer require emailit/emailit-laravel` | `MAIL_MAILER=emailit`, or the `Emailit` facade |
-| Go 1.21+ | `go get github.com/emailit/emailit-go/v2` | `emailit.NewClient(os.Getenv("EMAILIT_API_KEY"))` |
-| Ruby 3.0+ | `gem install emailit` | `Emailit::EmailitClient.new(ENV["EMAILIT_API_KEY"])` |
-| Java 11+ | `com.emailit:emailit-java` | `new EmailitClient(System.getenv("EMAILIT_API_KEY"))` |
-| .NET 8+ | `dotnet add package Emailit` | `new EmailitClient(Environment.GetEnvironmentVariable("EMAILIT_API_KEY"))` |
-| Rust | `emailit = "2"` and `tokio` | `Emailit::new(&std::env::var("EMAILIT_API_KEY")?)` |
+| Node.js 18+ | `@emailit/node` on npm | `new Emailit(process.env.EMAILIT_API_KEY)` |
+| Python 3.7+ | `emailit` on PyPI | `EmailitClient(os.environ["EMAILIT_API_KEY"])` |
+| PHP 8.1+ | `emailit/emailit-php` on Packagist | `Emailit::client(getenv('EMAILIT_API_KEY'))` |
+| Laravel 10+ | `emailit/emailit-laravel` on Packagist | `MAIL_MAILER=emailit`, or the `Emailit` facade |
+| Go 1.21+ | module `github.com/emailit/emailit-go/v2` | `emailit.NewClient(os.Getenv("EMAILIT_API_KEY"))` |
+| Ruby 3.0+ | `emailit` on RubyGems | `Emailit::EmailitClient.new(ENV["EMAILIT_API_KEY"])` |
+| Java 11+ | `com.emailit:emailit-java` on Maven Central | `new EmailitClient(System.getenv("EMAILIT_API_KEY"))` |
+| .NET 8+ | `Emailit` on NuGet | `new EmailitClient(Environment.GetEnvironmentVariable("EMAILIT_API_KEY"))` |
+| Rust | `emailit = "2"` and `tokio` on crates.io | `Emailit::new(&std::env::var("EMAILIT_API_KEY")?)` |
 
 Node example:
 

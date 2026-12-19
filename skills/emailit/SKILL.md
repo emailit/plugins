@@ -43,7 +43,7 @@ Never send to purchased or scraped lists. Emailit requires consent from every re
 
 ## Tools by area
 
-The server exposes 172 tools. Clients may trim them with toolsets, so some may be missing.
+The server exposes 173 tools. Clients may trim them with toolsets, so some may be missing.
 
 | Area | Main tools |
 | --- | --- |
@@ -55,7 +55,7 @@ The server exposes 172 tools. Clients may trim them with toolsets, so some may b
 | Segments | `list-segment-fields`, `preview-segment`, `create-segment`, `list-segment-contacts`, `get-segment-growth` |
 | Suppressions | `list-suppressions`, `create-suppression`, `delete-suppression` |
 | Campaigns | `create-campaign`, `update-campaign`, `send-campaign`, `cancel-campaign` |
-| Automations | `create-automation`, `start-automation`, `list-automation-runs`, `get-automation-stats` |
+| Automations | `get-automation-reference`, `create-automation`, `start-automation`, `list-automation-runs`, `get-automation-stats` |
 | Commerce (Pro, Business, Contract) | `upsert-products`, `upsert-order`, `upsert-cart`, `create-coupon`, `get-commerce-overview`, `get-contact-commerce` |
 | Forms | `create-form`, `publish-form` |
 | Verification | `verify-email`, `create-verification-list`, `get-verification-list-results` |
