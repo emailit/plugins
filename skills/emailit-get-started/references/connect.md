@@ -2,26 +2,11 @@
 
 Server URL: `https://api.emailit.com/mcp` (Streamable HTTP). Sign in uses OAuth 2.1 with PKCE. Clients discover it from `https://api.emailit.com/.well-known/oauth-protected-resource/mcp`, so most only need the URL.
 
-## ChatGPT
+Give the user the steps for their client. They add the server and sign in themselves: don't run install commands or edit a client's configuration for them.
 
-1. Open **Plugins** in ChatGPT and search for **Emailit**, then choose **Connect**.
-2. Sign in to Emailit, choose the workspaces to allow (all, or only the ones you select), and approve access.
-3. In a chat, ask "Which Emailit workspace am I connected to?"
+## Claude Code
 
-Before the listing is live, a workspace admin can add it as a custom plugin: turn on developer mode, choose **+** in Plugins, and enter the server URL.
-
-## Codex
-
-```bash
-codex plugin marketplace add emailit/plugins
-```
-
-Then open `/plugins` in Codex, install **Emailit**, and sign in when prompted. To add only the MCP server:
-
-```bash
-codex mcp add emailit --url https://api.emailit.com/mcp
-codex mcp login emailit
-```
+The Emailit plugin brings the server. If its tools are missing, run `/mcp`, select **emailit**, and choose **Authenticate**. If emailit isn't listed, check that the Emailit plugin is enabled in `/plugin`. Without the plugin, see https://emailit.com/docs/mcp/claude/.
 
 ## Claude (claude.ai, Desktop, and mobile)
 
@@ -31,53 +16,28 @@ codex mcp login emailit
 
 On Team and Enterprise plans an owner adds the connector for the organization first.
 
-## Claude Code
+## ChatGPT
 
-Install the plugin, which brings the server and the skills:
+1. Open **Plugins** in ChatGPT and search for **Emailit**, then choose **Connect**.
+2. Sign in to Emailit, choose the workspaces to allow (all, or only the ones you select), and approve access.
+3. In a chat, ask "Which Emailit workspace am I connected to?"
 
-```bash
-claude plugin marketplace add emailit/plugins
-claude plugin install emailit@emailit
-```
+Before the listing is live, a workspace admin can add it as a custom plugin: turn on developer mode, choose **+** in Plugins, and enter the server URL.
 
-Or add only the server:
+## Other clients
 
-```bash
-claude mcp add --transport http emailit https://api.emailit.com/mcp
-```
+Most clients only need the server URL, added as a remote (HTTP) MCP server, and open a browser to sign in. Each client's guide is in the Emailit docs:
 
-Run `/mcp`, select **emailit**, and choose **Authenticate**.
+| Client | Guide |
+| --- | --- |
+| Codex | https://emailit.com/docs/mcp/codex/ |
+| Cursor | https://emailit.com/docs/mcp/cursor/ |
+| Grok | https://emailit.com/docs/mcp/grok/ |
+| Perplexity | https://emailit.com/docs/mcp/perplexity/ |
+| Gemini CLI and the plugin in other clients | https://emailit.com/docs/mcp/plugins-and-skills/ |
+| Any other MCP client | https://emailit.com/docs/mcp/other-clients/ |
 
-## Cursor
-
-Install **Emailit** from the Cursor Marketplace (**Settings > Plugins**), or open this link to add only the server:
-
-```
-cursor://anysphere.cursor-deeplink/mcp/install?name=emailit&config=eyJ1cmwiOiJodHRwczovL2FwaS5lbWFpbGl0LmNvbS9tY3AifQ==
-```
-
-The `config` value is the base64 of `{"url":"https://api.emailit.com/mcp"}`. In **Settings > MCP**, choose **Connect** next to emailit to sign in.
-
-Manual `~/.cursor/mcp.json`:
-
-```json
-{ "mcpServers": { "emailit": { "url": "https://api.emailit.com/mcp" } } }
-```
-
-## Grok
-
-Grok Build CLI:
-
-```bash
-grok plugin marketplace add emailit/plugins
-grok plugin install emailit --trust
-```
-
-Or add only the server: `grok mcp add --transport http emailit https://api.emailit.com/mcp`. Grok opens a browser to sign in.
-
-grok.com: open **Connectors**, choose **New Connector > Custom**, and enter the server URL.
-
-## xAI API and other headless clients
+## Headless clients
 
 Headless clients cannot run a browser sign in. Create an API key in the Emailit dashboard and pass it as the bearer token:
 

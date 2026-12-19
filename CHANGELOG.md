@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1
+
+- The `emailit-get-started` skill no longer carries install commands, deeplinks, or config file edits for other clients. It gives the steps in Claude, Claude Code, and ChatGPT, and links each other client's guide on emailit.com/docs, so the user adds the server and signs in themselves. The Claude directory sends a plugin for a person's approval when it has Claude or the user install another plugin or change the machine's setup. The README keeps the install steps, and validation fails on an install command in a skill.
+
 ## 1.3.0
 
 - Skills: the skills no longer read `EMAILIT_API_KEY` from your machine or put it in a request. A direct API call is written for you to run, with the placeholder `YOUR_API_KEY`, and without the MCP server the `emailit` skill explains how to connect it, which signs in through the browser. Application code still loads its key from its own configuration. The Claude directory refuses plugins that can send a key from the user's machine to a server.
