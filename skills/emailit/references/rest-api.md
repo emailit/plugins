@@ -2,13 +2,13 @@
 
 Base URL: `https://api.emailit.com/v2`
 
-Every request needs `Authorization: Bearer <api key>`. Read the key from `EMAILIT_API_KEY`. Send JSON with `Content-Type: application/json`. Updates use `POST /resource/:id`, not PATCH or PUT.
+Every request needs `Authorization: Bearer <api key>`. The examples use the placeholder `YOUR_API_KEY`; application code loads the real key from its configuration (see the `emailit-sdk` skill). Send JSON with `Content-Type: application/json`. Updates use `POST /resource/:id`, not PATCH or PUT.
 
 ## Send an email
 
 ```bash
 curl https://api.emailit.com/v2/emails \
-  -H "Authorization: Bearer $EMAILIT_API_KEY" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "from": "Acme <hello@mail.acme.com>",
@@ -60,7 +60,7 @@ Host `smtp.emailit.com`, port `587` with STARTTLS, username `emailit`, password 
 | Webhooks | `GET /webhooks`, `POST /webhooks`, `GET /webhooks/:id`, `POST /webhooks/:id`, `DELETE /webhooks/:id`, `POST /webhooks/:id/test`, `POST /webhooks/:id/reset-secret`, `POST /webhooks/:id/retry-failed`, `POST /webhooks/:id/requests/:requestId/retry` |
 | Events | `GET /events`, `GET /events/:id` |
 | Campaigns | `GET /campaigns`, `POST /campaigns`, `GET /campaigns/:id`, `POST /campaigns/:id`, `DELETE /campaigns/:id`, `POST /campaigns/:id/send`, `POST /campaigns/:id/cancel` |
-| Automations | `GET /automations`, `POST /automations`, `GET /automations/:id`, `POST /automations/:id`, `DELETE /automations/:id`, `POST /automations/:id/start`, `POST /automations/:id/pause`, `POST /automations/:id/stop`, `POST /automations/:id/trigger`, `GET /automations/:id/runs`, `GET /automations/:id/runs/:runId`, `POST /automations/:id/runs/:runId/cancel`, `POST /automations/:id/exit`, `GET /automations/runs`, `GET /automations/:id/stats`, `GET /automations/:id/steps/:stepKey/stats` |
+| Automations | `GET /automations`, `POST /automations`, `GET /automations/:id`, `POST /automations/:id`, `DELETE /automations/:id`, `POST /automations/:id/validate`, `POST /automations/:id/start`, `POST /automations/:id/pause`, `POST /automations/:id/stop`, `POST /automations/:id/trigger`, `GET /automations/:id/runs`, `GET /automations/:id/runs/:runId`, `POST /automations/:id/runs/:runId/cancel`, `POST /automations/:id/exit`, `GET /automations/runs`, `POST /automations/:id/unsubscribes`, `GET /automations/:id/unsubscribes`, `DELETE /automations/:id/unsubscribes/:contact`, `GET /automations/unsubscribes`, `GET /automations/:id/stats`, `GET /automations/:id/steps/:stepKey/stats` |
 | Global values | `GET /global-values`, `POST /global-values`, `GET /global-values/:id`, `POST /global-values/:id`, `DELETE /global-values/:id` |
 | Forms | `GET /forms`, `POST /forms`, `GET /forms/:id`, `POST /forms/:id`, `DELETE /forms/:id`, `POST /forms/:id/publish`, `POST /forms/:id/unpublish`, `POST /forms/:id/reset-token` |
 | Verification | `POST /email-verifications`, `GET /email-verification-lists`, `POST /email-verification-lists`, `GET /email-verification-lists/:id`, `GET /email-verification-lists/:id/results`, `GET /email-verification-lists/:id/export` |

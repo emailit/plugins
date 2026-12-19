@@ -86,7 +86,7 @@ Headless clients cannot run a browser sign in. Create an API key in the Emailit 
   "type": "mcp",
   "server_url": "https://api.emailit.com/mcp",
   "server_label": "emailit",
-  "authorization": "<EMAILIT_API_KEY>"
+  "authorization": "YOUR_API_KEY"
 }
 ```
 

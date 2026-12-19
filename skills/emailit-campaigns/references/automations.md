@@ -7,7 +7,7 @@
 | `contact` | `contact.added_to_audience`, `contact.removed_from_audience`, `contact.created`, `contact.updated`, `contact.tag_added`, `contact.tag_removed`, `contact.score_changed`, `contact.unsubscribed`, `contact.loaded_email`, `contact.clicked_in_email`, `contact.on_date`, `contact.date_anniversary`, `contact.on_event`, `form.submitted` |
 | `email` | `email.received`, `email.delivered`, `email.bounced`, `email.complained`, `email.loaded`, `email.clicked`, `email.failed`, `email.suppressed`, `email.canceled` |
 | `event` | Any custom name starting with `event.` (exactly one trigger) |
-| Any | `system.manual` (run with `trigger-automation`), `system.schedule` |
+| Any | `system.manual` (run with `trigger-automation`). `system.schedule` is reserved: nothing fires it yet, so call `trigger-automation` from your own scheduler instead. |
 
 `contact` and `email` automations can have several triggers, but they must all connect to the same first action.
 
@@ -33,9 +33,9 @@ Trigger `config` can narrow when it fires:
 | `condition` | yes | yes | yes | `filter` (see Conditions) |
 | `goal` | yes | no | no | `event` matcher or `condition`; `if_not_met` `continue` / `wait` / `end` |
 | `add_tag`, `remove_tag` | yes | no | no | `tags: ["customer"]` |
-| `update_score` | yes | no | no | `operation` `add` / `subtract` / `set`, `value` |
-| `edit_contact` | yes | no | no | `fields: [{ key, value, operation }]`, `operation` `set` / `clear` / `increment` / `decrement` |
-| `add_to_audience`, `remove_from_audience` | yes | no | no | `audience_id` |
+| `update_score` | yes | no | no | `operation` `add` / `subtract` / `set`, `value` (a whole number or a placeholder such as `{{payload.points}}`) |
+| `edit_contact` | yes | no | no | `fields: [{ key, value, operation }]`, `operation` `set` / `clear` / `increment` / `decrement` (`clear` takes no value; `increment` and `decrement` go by 1 without one); optional `emit_events` |
+| `add_to_audience`, `remove_from_audience` | yes | no | no | `audience_id`; optional `emit_events`. `remove_from_audience` also takes `mode`: `remove` (default) deletes the membership, `unsubscribe` keeps the contact on the audience as unsubscribed |
 | `update_subscription` | yes | no | no | `action` `subscribe` / `unsubscribe`, `scope` `audience` / `all_audiences` (unsubscribe only) / `global`, `audience_id` |
 | `run_automation` | yes | yes | yes | `automation_id`; `exit_current: true` moves the contact |
 | `exit_automation` | yes | no | no | `automation_ids: [...]` or `all: true` |
@@ -43,12 +43,14 @@ Trigger `config` can narrow when it fires:
 | `experiment` | yes | yes | yes | `variants: [{ key, weight }]`, optional `control` |
 | `end` | yes | yes | yes | none; ends this branch |
 | `forward_email` | no | yes | yes | `to`; optional `from`, `subject` |
-| `add_to_suppressions` | no | yes | yes | `email` in `event` context; optional `type` (default `recipient`), `reason` |
-| `remove_from_suppressions` | no | yes | yes | `email` in `event` context |
-| `create_contact` | no | yes | yes | `email` in `event` context; optional `first_name`, `audience_id` |
-| `call_webhook` | dashboard and REST API only | | | not accepted by `create-automation`; ask the user to add it in the dashboard |
+| `add_to_suppressions` | no | yes | yes | `email` or `email_field` in `event` context; optional `type` (default `recipient`), `reason` |
+| `remove_from_suppressions` | no | yes | yes | `email` or `email_field` in `event` context |
+| `create_contact` | no | yes | yes | `email` or `email_field` in `event` context; optional `first_name` (or `name_field`), `audience_id`, `emit_events` |
+| `call_webhook` | dashboard and REST API only | | | not accepted by `create-automation`; ask the user to add it in the dashboard. `update-automation` keeps an automation's existing webhook steps when you send them back with the same key and the config `get-automation` returned (or no config), and refuses new or changed ones |
 
-In `email` context the suppression and contact actions use the email's recipient. In `event` context there is no contact or email, so set `config.email`, usually from the payload: `{ "email": "{{payload.email}}" }`. Config strings can use `{{payload.*}}`, `{{meta.*}}`, `{{contact.*}}`, `{{cf.<key>}}`, `{{global.<key>}}` (workspace global values), `{{tags}}` and `{{email.*}}`.
+In `email` context the suppression and contact actions use the email's recipient. In `event` context there is no contact or email, so set `config.email`, usually from the payload: `{ "email": "{{payload.email}}" }`. Steps made in the dashboard store a payload path in `email_field` (and `name_field`) instead, such as `"payload.email"`; that works too, so keep it when you send the step back. Config strings can use `{{payload.*}}`, `{{meta.*}}`, `{{contact.*}}`, `{{cf.<key>}}`, `{{global.<key>}}` (workspace global values), `{{tags}}` and `{{email.*}}`.
+
+`emit_events` (default `true`) on contact steps sends the contact or subscriber event the change causes, which can start other automations. Steps saved before Automations v2 have `emit_events: false`, and their `remove_from_audience` steps `mode: "unsubscribe"`. `update-automation` keeps both, and a `send_email` step's `email_type` and `tracking`, when a step leaves them out.
 
 Marketing `send_email` steps skip contacts who unsubscribed and add an unsubscribe link (`{{unsubscribe_url}}`) and `List-Unsubscribe` headers. Use `email_type: "transactional"` only for receipts and similar.
 
@@ -161,4 +163,4 @@ Use `system.manual` and run it with `trigger-automation`, passing `payload` (for
 
 ## Runs
 
-Run statuses: `running`, `completed`, `failed`, `canceled`. Filter `list-automation-runs` by `status` or `contact_id` (it pages with `page` and `per_page`, not `limit`), then open one with `get-automation-run` to see each step's outcome, error and what it waits for. `cancel-automation-run` stops one run, `remove-contact-from-automation` stops a contact's runs in one automation, and `list-contact-automation-runs` shows every automation a contact is in.
+Run statuses: `running`, `completed`, `failed`, `canceled`. Filter `list-automation-runs` by `status` or `contact_id` (it pages with `page` and `per_page`, not `limit`), then open one with `get-automation-run` to see each step's outcome, error and what it waits for. `cancel-automation-run` stops one run, `remove-contact-from-automation` stops a contact's runs in one automation (with `unsubscribe: true` the automation also starts no new runs for them), and `list-contact-automation-runs` shows every automation a contact is in. `list-automation-unsubscribes` lists who left one automation, `list-contact-automation-unsubscribes` lists the automations one contact left, and `resubscribe-contact-to-automation` lets them back in.

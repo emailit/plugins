@@ -76,11 +76,11 @@ Before switching traffic: verify the sending domain in Emailit (`emailit-domain-
 
 ## Without an SDK
 
-Plain HTTP works from any language:
+Plain HTTP works from any language. Replace `YOUR_API_KEY` with the key your app loads from its configuration:
 
 ```bash
 curl https://api.emailit.com/v2/emails \
-  -H "Authorization: Bearer $EMAILIT_API_KEY" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: welcome-user-42" \
   -d '{"from":"Acme <hello@mail.acme.com>","to":"user@example.com","subject":"Welcome","html":"<p>Hi</p>"}'

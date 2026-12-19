@@ -66,8 +66,8 @@ An automation is a graph of steps. A trigger step starts a run; action steps run
    - `email`: runs per email event (delivered, bounced, received).
    - `event`: runs on a custom `event.*` trigger.
 2. `create-automation` with `name`, `context`, `steps`, and `connections`. It is created as a draft.
-3. Check it with `get-automation`. Explain the flow in plain words.
-4. `start-automation` after the user confirms. `pause-automation` and `stop-automation` stop new runs.
+3. Check it with `get-automation`. Explain the flow in plain words. `create-automation` only checks the structure: run `validate-automation` and fix what it reports with `update-automation` (a missing template, a sender on an unverified domain, an incomplete step).
+4. `start-automation` after the user confirms. It runs the same checks and doesn't start while they fail: it returns `422` with `errors` to fix with `update-automation`. `pause-automation` and `stop-automation` stop new runs.
 5. Monitor with `list-automation-runs` (`page` and `per_page`, optional `status`), `get-automation-run`, `get-automation-stats`, and `get-automation-step-stats`.
 
 Step shape:

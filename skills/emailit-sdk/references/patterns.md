@@ -47,13 +47,13 @@ meta: { order_id: '1234', user_id: '42' }
 
 ## Idempotency
 
-Send the same `Idempotency-Key` header for retries of the same logical email:
+Send the same `Idempotency-Key` header for retries of the same logical email. The Node SDK doesn't set this header, so call the API directly with the `apiKey` your app already loads for the SDK:
 
 ```js
 await fetch('https://api.emailit.com/v2/emails', {
   method: 'POST',
   headers: {
-    Authorization: `Bearer ${process.env.EMAILIT_API_KEY}`,
+    Authorization: `Bearer ${apiKey}`,
     'Content-Type': 'application/json',
     'Idempotency-Key': `order-${order.id}-receipt`,
   },

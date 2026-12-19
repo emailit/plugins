@@ -11,9 +11,9 @@ Emailit is an email platform for transactional email, marketing campaigns, autom
 
 1. **MCP tools are available** (tool names like `send-email`, `list-domains`, `get-current-workspace`): use them for anything the user wants done now, in their account.
 2. **The user is writing code**: use the REST API or an official SDK. Load the `emailit-sdk` skill for language specific code.
-3. **Neither**: explain how to connect the MCP server (see `emailit-get-started`) or ask for an API key stored in `EMAILIT_API_KEY`.
+3. **Neither**: explain how to connect the MCP server (see `emailit-get-started`). Connecting signs in through the browser, so no API key is needed.
 
-Never paste an API key into code, chat, or a commit. Keys start with `secret_`. Read them from the environment.
+Never paste an API key into code, chat, or a commit, and never read one from the user's machine. Keys start with `secret_`. Application code loads its key from its own configuration (see `emailit-sdk`).
 
 ## First call
 
@@ -43,7 +43,7 @@ Never send to purchased or scraped lists. Emailit requires consent from every re
 
 ## Tools by area
 
-The server exposes 167 tools. Clients may trim them with toolsets, so some may be missing.
+The server exposes 172 tools. Clients may trim them with toolsets, so some may be missing.
 
 | Area | Main tools |
 | --- | --- |
@@ -107,4 +107,4 @@ Sending is limited per workspace: messages per second and per day, set for each 
 
 ## Without MCP
 
-Call `https://api.emailit.com/v2` with `Authorization: Bearer $EMAILIT_API_KEY`. Endpoints, request shapes, and curl examples are in `references/rest-api.md`.
+Connect the MCP server to act in the user's account (see `emailit-get-started`). To show a direct API call, write it for the user to run against `https://api.emailit.com/v2`, with the placeholder `YOUR_API_KEY` in `Authorization: Bearer YOUR_API_KEY`. Endpoints, request shapes, and curl examples are in `references/rest-api.md`.

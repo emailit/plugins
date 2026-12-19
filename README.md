@@ -8,7 +8,7 @@ You sign in with your Emailit account through OAuth and choose which workspaces 
 
 | Part | Description |
 | --- | --- |
-| MCP server | `https://api.emailit.com/mcp`, 167 tools across emails, domains, DMARC, templates and MJML, audiences, segments, commerce, contacts, global values, suppressions, campaigns, automations, forms, verification, webhooks, events, API keys, and workspaces |
+| MCP server | `https://api.emailit.com/mcp`, 172 tools across emails, domains, DMARC, templates and MJML, audiences, segments, commerce, contacts, global values, suppressions, campaigns, automations, forms, verification, webhooks, events, API keys, and workspaces |
 | `emailit` skill | Choosing MCP or REST, safe sending, IDs, errors, and the full tool list |
 | `emailit-get-started` skill | Connect, confirm the workspace, check a domain, send a first test email |
 | `emailit-domain-setup` skill | Add a domain, publish DNS records at any provider, verify, and fix failures |
@@ -102,14 +102,14 @@ An Emailit account. Sending needs a verified sending domain; the `emailit-get-st
 
 ## Development
 
-This repository is published from Emailit's main repository, where every change is validated against each directory's rules and the skills are tested with evals. The validation tooling and evals aren't published: nobody who installs the plugin needs them. `skills/emailit/references/tools.md` is generated from the Emailit MCP server catalog. Report problems to support@emailit.com.
+This repository is published from Emailit's main repository, where every change is validated against each directory's rules and the skills are tested with evals. The validation tooling, the evals, and the SVG sources of the icons aren't published: nobody who installs the plugin needs them. `skills/emailit/references/tools.md` is generated from the Emailit MCP server catalog. Report problems to support@emailit.com.
 
 This repository is published from Emailit's main repository, and each release replaces its contents. Please report problems and suggestions as issues rather than pull requests.
 
 | File | Read by |
 | --- | --- |
 | `plugin.json`, `mcp.json` | ChatGPT, Codex, Perplexity, and other Agent Plugins clients |
-| `.cursor-plugin/` | Cursor |
+| `.cursor-plugin/`, `rules/` | Cursor |
 | `.claude-plugin/`, `.mcp.json` | Claude Code, Claude directory, Grok |
 | `.grok-plugin/plugin.json` | Grok |
 | `gemini-extension.json` | Gemini CLI |
